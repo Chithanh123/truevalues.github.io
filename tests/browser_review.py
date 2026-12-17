@@ -326,7 +326,7 @@ with sync_playwright() as playwright:
     # A participant response export includes only their assessment, never reviews.
     import_notes(page, refreshed, accept=True)
     page.locator("#review-save-device").check()
-    page.goto(BASE + "/", wait_until="networkidle")
+    page.goto(BASE + "/legacy.html", wait_until="networkidle")
     page.locator('[data-action="resume"]').click()
     # The integrated assessment asks whether to keep the original 49-item
     # route or migrate its answers into the complete 109-question route.

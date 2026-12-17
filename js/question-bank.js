@@ -1,5 +1,6 @@
 /** Public, read-only research catalog. No participant or reviewer data is opened. */
-import {loadBank, asCatalog} from './truevalues.js';
+import {buildForm, sizes} from './editions.js';
+import {reviewedBank, asCatalog} from './truevalues.js';
 const legacy = new URLSearchParams(location.search).get('edition') === 'legacy';
 const controls = Object.fromEntries(['search', 'package', 'kind', 'topic', 'status', 'language'].map(name => [name, document.querySelector(`#catalog-${name}`)]));
 const results = document.querySelector('#catalog-results');
@@ -72,7 +73,7 @@ function card(item) {
   const preview = plain(textFor(item, previewLanguage));
   const short = preview.length > 220 ? `${preview.slice(0, 217)}…` : preview;
   const cluster = catalog.clusters.find(entry => entry.id === item.cluster_id);
-  const meta = [item.code, item.alias, kindText(item.kind), statusText(item.status), cluster?.title !== item.title && cluster?.title, item.role_id ? `${roleText(item.role_id)} · ${item.locality}` : ''].filter(Boolean);
+  const meta = [item.id.startsWith('ORG-') && 'Hypothetical policy / Chính sách giả định', item.code, item.alias, kindText(item.kind), statusText(item.status), cluster?.title !== item.title && cluster?.title, item.role_id ? `${roleText(item.role_id)} · ${item.locality}` : ''].filter(Boolean);
   return `<article class="catalog-card" data-item-id="${escape(item.id)}"><header class="catalog-card-header"><div class="catalog-card-meta"><strong>${escape(item.id)}</strong>${meta.map(value => `<span>${escape(value)}</span>`).join('')}</div><h2>${escape(item.title)}</h2><p class="catalog-card-preview" lang="${previewLanguage}">${escape(short)}</p></header><details class="catalog-detail"><summary>Read question and research notes / Đọc câu hỏi và ghi chú nghiên cứu</summary><div class="catalog-languages${langs.length === 1 ? ' single' : ''}">${langs.map(lang => languageColumn(item, lang)).join('')}</div><div class="catalog-research"><p><strong>Purpose and limits / Mục đích và giới hạn</strong> ${escape(item.interpretation_limits)}</p>${outcomeSection(item)}${readingSection(item)}</div></details></article>`;
 }
 function renderPackageNote() {
@@ -80,6 +81,12 @@ function renderPackageNote() {
   if (!selected) { packageNote.hidden = true; packageNote.innerHTML = ''; return; }
   packageNote.hidden = false;
   packageNote.innerHTML = `<h2>${escape(selected.id)} · ${escape(selected.title)}</h2><p>${escape(selected.purpose)}</p><p>${escape(selected.language_note)}</p><p><strong>Limit:</strong> ${escape(selected.inference_limit)}</p>`;
+  if (!legacy && sizes.includes(Number(selected.id))) {
+    const link = document.createElement('a');
+    link.href = './?form=' + selected.id + '&lang=' + (controls.language.value === 'en' ? 'en' : 'vi');
+    link.textContent = 'Start or resume / Mở bài làm →';
+    packageNote.append(link);
+  }
 }
 function render() {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -148,7 +155,19 @@ try {
     document.querySelector('#status-field').hidden = true;
     controls.kind.add(new Option('All statements / Tất cả mệnh đề', 'statements'), 1);
     controls.package.options[0].text = 'TrueValues v2 · 200 + 36';
-    init(asCatalog(await loadBank()));
+    const bank = await reviewedBank();
+    const data = asCatalog(bank);
+    const labels = {50:'Short / Rút gọn',75:'Standard / Tiêu chuẩn',200:'Extended / Mở rộng'};
+    data.packages[0].title = 'Earlier 50 + 5 / Phiếu cũ 50 + 5';
+    data.packages.unshift(...sizes.map(size => ({
+      id:String(size), title:labels[size],
+      items:buildForm(bank, size).map(q=>q.id),
+      purpose:size === 75 ? '70 statements and 5 situations / 70 mệnh đề và 5 tình huống' :
+        size + ' statements / ' + size + ' mệnh đề',
+      language_note:'English / Tiếng Việt',
+      inference_limit:'Experimental scores / Điểm số thử nghiệm',
+    })));
+    init(data);
   }
 } catch {
   summary.textContent = 'The question bank could not be loaded. Please reload this page or check the site deployment. / Không thể tải ngân hàng câu hỏi. Hãy tải lại trang hoặc kiểm tra việc triển khai trang.';

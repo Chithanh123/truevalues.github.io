@@ -17,7 +17,7 @@ def action(page, name):
 
 
 def seed(page, combined_tab=None, combined_device=None, legacy_tab=None, legacy_device=None):
-    page.goto(BASE + '/', wait_until='networkidle')
+    page.goto(BASE + '/legacy.html', wait_until='networkidle')
     page.evaluate('''([combined,legacy,ct,cd,lt,ld]) => {
         for (const store of [sessionStorage,localStorage]) {store.removeItem(combined);store.removeItem(legacy);}
         if (ct !== null) sessionStorage.setItem(combined,ct);
@@ -33,7 +33,7 @@ def raw(page, scope, key):
 
 
 def fixtures(page):
-    page.goto(BASE + '/', wait_until='networkidle')
+    page.goto(BASE + '/legacy.html', wait_until='networkidle')
     return page.evaluate('''async () => {
       const {instrument}=await import('./js/content.js');
       const {createSession}=await import('./js/engine.js');

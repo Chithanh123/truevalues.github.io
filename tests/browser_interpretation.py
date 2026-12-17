@@ -112,7 +112,7 @@ with sync_playwright() as pw:
     page.on("request", lambda request: external_requests.append(request.url)
             if urlsplit(request.url).scheme in {"http", "https"}
             and urlsplit(request.url).netloc != urlsplit(BASE).netloc else None)
-    page.goto(BASE + "/", wait_until="networkidle")
+    page.goto(BASE + "/legacy.html", wait_until="networkidle")
 
     # Agreement with competing emphases produces connections, not a centrist label.
     fixture = seed(page, "agreement")

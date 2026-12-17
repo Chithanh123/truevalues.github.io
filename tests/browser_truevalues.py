@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     page.on("request", lambda r: errors.append(r.url) if r.method != 'GET' or
             (r.url.startswith('http') and urlsplit(r.url).netloc != urlsplit(base).netloc) else None)
     page.goto(base + "/")
-    page.locator('.core-invite [href="question-bank.html"]').click()
+    page.locator('header [href="question-bank.html"]').click()
     expect(page.locator("#catalog-summary")).to_contain_text("236 questions")
     page.evaluate("""() => {
       sessionStorage.setItem('political-context-session','untouched');
@@ -36,6 +36,16 @@ with sync_playwright() as pw:
         page.locator("#catalog-next").click()
         assert len(ids) <= 236
     assert len(ids) == len(set(ids)) == 236
+    for n in [50, 75, 200]:
+        page.locator("#catalog-package").select_option(str(n))
+        expect(page.locator("#catalog-summary")).to_contain_text(f"{n} questions")
+        expect(page.locator("#catalog-package-note a")).to_have_attribute("href", f"./?form={n}&lang=vi")
+    page.locator("#catalog-reset").click()
+    page.locator("#catalog-search").fill("ORG-06")
+    page.locator(".catalog-detail > summary").click()
+    expect(page.locator(".catalog-card")).to_contain_text("Chính sách giả định")
+    expect(page.locator(".catalog-detail")).to_contain_text("bộ phận cơ thể không tái sinh")
+    page.locator("#catalog-reset").click()
     page.locator("#catalog-kind").select_option("statements")
     expect(page.locator("#catalog-summary")).to_contain_text("200 questions")
     page.locator("#catalog-kind").select_option("scenario")
@@ -57,6 +67,7 @@ with sync_playwright() as pw:
     expect(page.locator(".catalog-detail")).to_contain_text("Wetland restoration")
     fits(page)
 
+    page.locator("details.catalog-note summary").click()
     page.locator('[href="core.html?lang=vi"]').click()
     page.locator("#start").click()
     expect(page.locator("#next")).to_be_disabled()
