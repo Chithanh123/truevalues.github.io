@@ -4,7 +4,24 @@ A research-first political assessment prototype built from the 8values static-si
 
 Original instrument version: **0.4.0**; combined application release: **0.5.1**. The main experimental assessment combines the original 49 questions with 48 additional draft statements and 12 situations, followed by one combined debrief. This release refreshes the interface with translucent surfaces, an ambient backdrop, and accessibility fallbacks; the questions, scoring and saved sessions are unchanged. The preceding release added a searchable, bilingual website view of the question catalog and its intended outcomes. The earlier release added a separate workspace and downloadable kit for testing comprehension of the result explanations, using six synthetic completed examples. The participant report still explains combinations of answers through seven themes and links to supporting responses. The original scores and interpretation rules are unchanged; the additional responses remain descriptive and unscored. Previous saved sessions are preserved. The assessment is experimental. Its four domains and scoring rubric are candidate measures, not validated ideological scales. It does not assign a definitive ideology, population percentile, or a “hypocrisy” score. See [the research notes](docs/RESEARCH.md) for interpretation rules, scoring assumptions, confounds, and the work required before recruiting research participants.
 
-The [question-bank page](question-bank.html) displays current and proposed questions, research purposes and source status. The 60 newest candidates are part of the main experimental assessment; older candidates remain review material.
+## TrueValues bilingual review edition
+
+The [question bank](question-bank.html) opens the reviewed v2 collection of **200 statements and 36 situations**. Search in English or Vietnamese, filter by topic or select the core form. The [earlier 151-item catalog](question-bank.html?edition=legacy) retains the research links and packages used by the 109-question assessment. The original PR #9 workbook is an [archived reference](exports/Political_Context_Quiz_Packet_Expanded.xlsx). Its 242 indexed items omit five statements present in the separately edited source workbook.
+
+The [short form](core.html) presents **50 statements and 5 situations** in the reviewed order. It defaults to Vietnamese, with English available via [the language switch](core.html?lang=en). Responses stay in this tab under `truevalues-core-v2`. Review, export or erase them independently of the existing assessment. No scores or ideology labels are generated. Translation equivalence, response times and psychometric properties remain unverified.
+
+### Editorial checks and regeneration
+
+The v2 register covers 247 source items and 12 additions. It sets aside 23 and retains 236, including TV-REC02, TV-REC03 and TV-REC05. The original CR-15 about criminal liability of legal persons maps to TV-REC05 (M43), separately from CR-15A/C/D on emergency powers. Only the urgent housing case appears on the short form. Both housing variants are available for comparison in the bank.
+
+The checked-in JSON is independent of the existing SQLite export. To regenerate it from the three editorial inputs, use Python 3.10+ with openpyxl in an author environment. The site and CI require no spreadsheet tools.
+
+```sh
+python3 scripts/import-truevalues.py TrueValues_200_menh_de_36_tinh_huong_Ra_soat_toan_tep_v2.xlsx TrueValues_Cot_loi_50_5_Ban_bien_soan.xlsx TrueValues_Cot_loi_50_5_Phieu_thu.xlsx
+node --test tests/truevalues.test.js
+```
+
+The importer checks the active register, bilingual numbers and short-form wording across the three workbooks. It removes repeated purpose text from notes and adds English topic labels. The catalog labels the original option groups A/B/C. When changing scenario wording, check the field boundaries in `js/truevalues.js` and version any incompatible changes to saved responses.
 
 The [results-comprehension pilot kit](docs/results-pilot/README.md) contains paired English–Vietnamese facilitation prompts, a blank observation log, generated example reports, and a downloadable bundle. The [interactive examples](results-pilot.html) run from a served checkout or deployed site and never read or change personal quiz saves. These materials prepare human testing; they contain no participant findings.
 
@@ -118,6 +135,8 @@ Browser smoke tests additionally require Python, the Python Playwright package, 
 With the local server running in a separate terminal:
 
 ```sh
+python3 tests/browser_truevalues.py
+python3 tests/browser_question_bank.py
 python3 tests/browser_smoke.py
 python3 tests/browser_review.py
 python3 tests/browser_debrief.py

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("POLITICAL_CONTEXT_TEST_URL", "http://127.0.0.1:8000").rstrip("/")
-PAGE = BASE + "/question-bank.html"
+PAGE = BASE + "/question-bank.html?edition=legacy"
 
 
 def storage_guard():

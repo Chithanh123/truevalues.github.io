@@ -18,6 +18,7 @@ export const SITE_FILES = Object.freeze([
   'js/debrief-content.js', 'js/debrief.js', 'js/debrief-view.js',
   'js/interpretation-content.js', 'js/interpretation.js',
   'results-pilot.html', 'pilot.css', 'js/pilot.js', 'js/pilot-fixtures.js',
+  'data/truevalues-v2.json', 'core.html', 'core.css', 'js/core.js', 'js/truevalues.js',
   'question-bank.html', 'question-bank.css', 'js/question-bank.js', 'data/question-catalog.json',
   'expanded.html', 'expanded.css', 'js/expanded.js', 'js/expanded-results.js', 'js/expanded-fingerprint.js',
   'js/combined-session.js', 'js/combined-extension.js',
