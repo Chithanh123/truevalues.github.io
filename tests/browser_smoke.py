@@ -73,7 +73,7 @@ def mobile_fit(page, state):
 
 
 def begin(page):
-    page.goto(BASE + "/", wait_until="networkidle")
+    page.goto(BASE + "/legacy.html", wait_until="networkidle")
     page.evaluate("""async key => {
         const {instrument}=await import('./js/content.js');
         const {createSession}=await import('./js/engine.js');
@@ -302,7 +302,7 @@ def bilingual_review_workspace(page, instrument, current_session=None):
         assert current_session["seed"] not in json.dumps(payload)
     assert saved(page) == before_session
     assert saved(page, "localStorage") == before_device
-    page.goto(BASE + "/", wait_until="networkidle")
+    page.goto(BASE + "/legacy.html", wait_until="networkidle")
     if current_session:
         action(page, "resume")
         expect(page).to_have_title("Your debrief — Political Context")
@@ -344,7 +344,7 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", headless=True)
     context = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
     page = observe(context.new_page())
-    page.goto(BASE + "/", wait_until="networkidle")
+    page.goto(BASE + "/legacy.html", wait_until="networkidle")
     expect(page.locator("#hero-title")).to_contain_text("Your values.")
     mobile_fit(page, "home")
     no_country_correspondence(page, "home")
@@ -549,7 +549,7 @@ with sync_playwright() as playwright:
     assert saved(page, "localStorage")["completed"] is True
     action(page, "close-dialog")
     second_tab = observe(context.new_page())
-    second_tab.goto(BASE + "/", wait_until="networkidle")
+    second_tab.goto(BASE + "/legacy.html", wait_until="networkidle")
     action(second_tab, "resume")
     expect(second_tab).to_have_title("Your debrief — Political Context")
     action(second_tab, "erase")
@@ -563,7 +563,7 @@ with sync_playwright() as playwright:
 
     recovery = browser.new_context()
     recovery_page = observe(recovery.new_page())
-    recovery_page.goto(BASE + "/", wait_until="networkidle")
+    recovery_page.goto(BASE + "/legacy.html", wait_until="networkidle")
     recovery_page.evaluate("key => sessionStorage.setItem(key, '{bad JSON')", KEY)
     recovery_page.reload(wait_until="networkidle")
     expect(recovery_page.locator("#storage-warning")).to_be_visible()
@@ -601,7 +601,7 @@ with sync_playwright() as playwright:
     for world in instrument["worlds"]:
         world_context = browser.new_context(viewport={"width": 1280, "height": 900})
         world_page = observe(world_context.new_page())
-        world_page.goto(BASE + "/", wait_until="networkidle")
+        world_page.goto(BASE + "/legacy.html", wait_until="networkidle")
         assigned = seed_world_at_briefing(world_page, world["id"])
         assert assigned["worldId"] == world["id"]
         action(world_page, "resume")
@@ -660,7 +660,7 @@ with sync_playwright() as playwright:
             profile, executable_path="/usr/bin/chromium", headless=True
         )
         restored_page = observe(reopened.pages[0])
-        restored_page.goto(BASE + "/", wait_until="networkidle")
+        restored_page.goto(BASE + "/legacy.html", wait_until="networkidle")
         action(restored_page, "resume")
         expect(restored_page.locator('input[data-response="value"][value="1"]')).to_be_checked()
         assert saved(restored_page, "localStorage") == original_save

@@ -1,4 +1,30 @@
-# Political Context
+# TrueValues
+
+The [home page](index.html) offers three English and Vietnamese questionnaires. Each version saves only to its own sessionStorage key. The default language is Vietnamese. To enter a form directly, use `?form=75&lang=vi`, substituting 50 or 200 and optionally `lang=en`.
+
+| Form | Composition | Scored groups | Statements in groups | Statements read individually |
+| --- | --- | ---: | ---: | ---: |
+| Short | 50 core statements in the original order | 5 | 19 | 31 |
+| Standard | 70 statements and 5 decisions from the old 109 | 7 | 36 | 34 |
+| Extended | All 200 statements in the bank | 11 | 75 | 125 |
+
+The standard form retains all 24 original value items, all 16 original assumptions and 30 extension statements covering all 12 former modules. Its five cases cover housing, disability services, road closures, travel data and rural buses. It uses only the urgent housing variant. The other two forms contain statements only.
+
+## Reading the experimental results
+
+The [item keys and form definitions](js/editions.js) are editorial decisions. They have not been psychometrically validated. No population comparison, total score, diagnosis or ideology classification is available. A shared group title does not imply interchangeable results across forms.
+
+The five response levels contribute 0, 25, 50, 75 or 100, in order of agreement. Reverse-keyed items contribute 100 minus that value. Unsure and skipped answers are counted separately and omitted from the denominator. For a group of N items, show the rounded arithmetic mean only after at least max(3, ceil(2N/3)) valid responses. A group with fewer than three items on a form is omitted and its items are shown individually. A midpoint with opposing answers is distinguished from entirely neutral answers. Open any group for the individual responses, direction and contribution.
+
+Descriptive beliefs and proposals without a common direction appear by topic. Optional prompts pair two directional answers for reflection. For the five situations, the role and personal options are compared only if both answers are concrete. Reasons, personal preferences and these comparisons never affect numeric scores. The JSON download contains sensitive responses and is generated in the browser.
+
+The [Vietnamese wording layer](data/wording-vi.json) updates the public catalog and these three forms without changing the archived source workbook. The donation module distinguishes tissue from body parts using [Article 3 of Law 75/2006/QH11](https://vanban.chinhphu.vn/?classid=1&docid=29735&pageid=27160). Its policy proposals are hypothetical. Independent bilingual review, comprehension testing, and testing for measurement equivalence remain outstanding.
+
+Run `node --test tests/editions.test.js` for coverage, scoring and language checks. Run `python3 tests/browser_editions.py` against a served checkout or built artifact to exercise all three choices, language switching, editing, download, reload, isolation and recovery. Set `POLITICAL_CONTEXT_TEST_URL` to the served root. Increment the edition version before any incompatible change to item order, wording or response codes.
+
+## Previous assessments
+
+Use [legacy.html](legacy.html) to recover earlier 49- and 109-question sessions and debriefs. The [earlier 50 + 5 form](core.html) retains its saved response codes and uses the revised donation terminology. No older responses are migrated or included in the new calculations. The remainder of this document describes those earlier routes and research resources.
 
 A research-first political assessment prototype built from the 8values static-site fork. Participants answer value and foundational-assumption statements, take decisions within fictional political settings, and receive a debrief that separates stated values, assumptions, and choices under constraints.
 

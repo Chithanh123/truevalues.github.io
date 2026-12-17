@@ -27,7 +27,7 @@ def wait_for_filter(page, selector):
 
 
 def enhanced(page):
-    page.goto(BASE + '/', wait_until='networkidle')
+    page.goto(BASE + '/legacy.html', wait_until='networkidle')
     hero = page.locator('.hero-art')
     expect(hero).to_be_visible()
     wait_for_filter(page, '.hero-art')
@@ -86,7 +86,7 @@ def fallback(browser, script, label):
     context = browser.new_context(viewport={'width': 1100, 'height': 800})
     context.add_init_script(script)
     page = context.new_page()
-    page.goto(BASE + '/', wait_until='networkidle')
+    page.goto(BASE + '/legacy.html', wait_until='networkidle')
     hero = page.locator('.hero-art')
     expect(hero).to_be_visible()
     # The enhancement is inert; the CSS blur remains visible and interactive.
@@ -112,7 +112,7 @@ def reduced_transparency(browser):
         ]})
 
     set_preference('reduce')
-    page.goto(BASE + '/', wait_until='networkidle')
+    page.goto(BASE + '/legacy.html', wait_until='networkidle')
     hero = page.locator('.hero-art')
     expect(hero).to_be_visible()
     assert page.evaluate("matchMedia('(prefers-reduced-transparency: reduce)').matches")

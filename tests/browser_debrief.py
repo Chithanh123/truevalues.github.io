@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     page.on("requestfailed", lambda request: failed_requests.append(request.url))
     page.on("request", lambda request: external_requests.append(request.url)
             if urlsplit(request.url).scheme in {"http", "https"} and urlsplit(request.url).netloc != urlsplit(BASE).netloc else None)
-    page.goto(BASE + "/", wait_until="networkidle")
+    page.goto(BASE + "/legacy.html", wait_until="networkidle")
 
     # A valid but unfinished saved response cannot reveal or download a debrief.
     incomplete = seed(page, complete=False)

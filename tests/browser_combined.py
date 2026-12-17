@@ -86,7 +86,7 @@ def check_dialog(page, stage):
 
 
 def run_full(page):
-    page.goto(BASE+'/',wait_until='networkidle')
+    page.goto(BASE+'/legacy.html',wait_until='networkidle')
     no_reveal(page, 'home')
     action(page, 'begin')
     expect(page.locator('#info-dialog')).to_be_visible()
@@ -118,7 +118,7 @@ def run_full(page):
             assert store(page)['legacy']['answers']==before['legacy']['answers']
             assert store(page,scope='localStorage')['legacy']['answers']==before['legacy']['answers']
             new_tab=page.context.new_page()
-            new_tab.goto(BASE+'/',wait_until='networkidle')
+            new_tab.goto(BASE+'/legacy.html',wait_until='networkidle')
             no_reveal(new_tab,'device restore in fresh tab')
             action(new_tab,'resume')
             assert store(new_tab,scope='localStorage')['legacy']['worldId']==initial_world
@@ -227,7 +227,7 @@ def run_full(page):
 
 
 def test_tab_only(page):
-    page.goto(BASE+'/',wait_until='networkidle')
+    page.goto(BASE+'/legacy.html',wait_until='networkidle')
     action(page,'begin')
     expect(page.locator('#initial-save')).not_to_be_checked()
     action(page,'start')
@@ -245,7 +245,7 @@ def test_tab_only(page):
 
 def test_legacy(page, complete):
     raw=legacy_fixture(complete)
-    page.goto(BASE+'/',wait_until='networkidle')
+    page.goto(BASE+'/legacy.html',wait_until='networkidle')
     page.evaluate('([key,raw])=>sessionStorage.setItem(key,raw)', [LEGACY,raw])
     page.reload(wait_until='networkidle')
     if not complete: no_reveal(page,'legacy unfinished decision')
@@ -275,7 +275,7 @@ def test_recovery_and_erasure(page):
     stale=json.dumps({'schemaVersion':1,'legacy':json.loads(legacy_raw),
       'expanded':{'index':0,'answers':{}},'catalogFingerprint':'0'*64},separators=(',',':'))
     standalone='synthetic-unrelated-followup-save'
-    page.goto(BASE+'/',wait_until='networkidle')
+    page.goto(BASE+'/legacy.html',wait_until='networkidle')
     page.evaluate('([legacy,raw,combined,bad,standalone])=>{sessionStorage.setItem(legacy,raw);sessionStorage.setItem(combined,bad);localStorage.setItem("political-context-expanded-v1",standalone)}',
         [LEGACY,legacy_raw,COMBINED,stale,standalone])
     page.reload(wait_until='networkidle')
@@ -313,7 +313,7 @@ def seed_coexisting_records(page):
     stale=json.dumps({'schemaVersion':1,'legacy':json.loads(legacy_raw),
       'expanded':{'index':0,'answers':{}},'catalogFingerprint':'0'*64},separators=(',',':'))
     standalone='synthetic-separate-followup'
-    page.goto(BASE+'/',wait_until='networkidle')
+    page.goto(BASE+'/legacy.html',wait_until='networkidle')
     page.evaluate('([legacy,raw,combined,bad,standalone])=>{sessionStorage.setItem(legacy,raw);sessionStorage.setItem(combined,bad);localStorage.setItem("political-context-expanded-v1",standalone)}',
         [LEGACY,legacy_raw,COMBINED,stale,standalone])
     page.reload(wait_until='networkidle')

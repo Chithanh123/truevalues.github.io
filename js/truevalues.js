@@ -9,6 +9,37 @@ export async function loadBank() {
   return bank;
 }
 
+// The original export remains reproducible and older saved responses keep
+// their item IDs. Apply the editorial layer to the new forms and catalog.
+export async function reviewedBank({archive = false} = {}) {
+  const [bank, response] = await Promise.all([
+    loadBank(), fetch(new URL('../data/wording-vi.json', import.meta.url)),
+  ]);
+  if (!response.ok) throw Error('Missing Vietnamese edition');
+  return applyWording(bank, await response.json(), archive);
+}
+
+export function applyWording(bank, edits, archive = false) {
+  const reviewed = structuredClone(bank);
+  const label = 'Hiến mô, bộ phận cơ thể người';
+  reviewed.topics[label] = 'Tissue and organ donation';
+  delete reviewed.topics['Hiến tạng'];
+  for (const q of reviewed.items) {
+    if (q.id.startsWith('ORG-')) {
+      q.topic = label;
+      if (q.title) q.title = q.title.replace('đăng ký', 'đăng kí').replace('hiến tạng','hiến bộ phận cơ thể');
+    } else if (archive) continue;
+    if (!Object.hasOwn(edits, q.id)) continue;
+    if (q.statement) q.statement.vi = edits[q.id];
+    else {
+      if (edits[q.id].length !== q.parts.length) throw Error('Incompatible wording');
+      q.parts.forEach((part, i) => { part.vi = edits[q.id][i]; });
+    }
+  }
+  reviewed.core.find(q => q.id === 'ORG-S01').title.vi = 'Đăng kí hiến bộ phận cơ thể sau khi qua đời';
+  return reviewed;
+}
+
 export function coreQuestions(bank) {
   const items = new Map(bank.items.map(item => [item.id, item]));
   return bank.core.map(({id, code, title}) => {
@@ -28,6 +59,8 @@ export function scenarioFields(question, lang) {
     case 'housing-urgent':
       return {intro: [lines[18], ...lines.slice(0, 9)], options: groups(9).map((s, i) => 'ABC'[i] + '. ' + s),
         reasons: bullets(lines[20]), preference: lines[22]};
+    case 'CR-S07':
+    case 'CR-S10':
     case 'CR-S09':
     case 'CR-S17':
       return {intro: lines.slice(0, 4), options: groups(4), reasons: bullets(lines[14]), preference: lines[15]};

@@ -1,4 +1,4 @@
-import {loadBank, coreQuestions, scenarioFields} from './truevalues.js';
+import {reviewedBank, coreQuestions, scenarioFields} from './truevalues.js';
 
 const form = document.querySelector('#form');
 const warning = document.querySelector('#warning');
@@ -186,7 +186,7 @@ form.addEventListener('click', event => {
 });
 
 try {
-  questions = coreQuestions(await loadBank());
+  questions = coreQuestions(await reviewedBank({archive:true}));
   restore();
   render();
   if (!writable) save();
