@@ -45,3 +45,11 @@
 .catalog-pagination span { color: var(--muted); font-size: 12px; }
 @media (max-width: 700px) { .catalog-intro { padding-top: 40px; } .catalog-intro-grid, .catalog-languages { grid-template-columns: minmax(0,1fr); gap: 8px; } .catalog-controls { grid-template-columns: repeat(2, minmax(0,1fr)); } .catalog-search-field { grid-column: 1 / -1; } .catalog-card-header, .catalog-detail { padding-inline: 16px; } }
 @media (max-width: 380px) { .catalog-controls { grid-template-columns: minmax(0,1fr); } .catalog-search-field { grid-column: auto; } }
+.catalog-editions { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+.catalog-editions a { padding: 11px 16px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); border-radius: 24px; text-decoration: none; }
+.catalog-editions a[aria-current] { color: white; background: var(--ink); }
+.catalog-editions a:hover { text-decoration: underline; }
+.catalog-page details.catalog-note { margin-bottom: 32px; }
+.catalog-page details.catalog-note summary { cursor: pointer; }
+.catalog-page details.catalog-note p { margin-top: 12px; overflow-wrap: anywhere; }
+.catalog-page .catalog-controls [hidden] { display: none; }

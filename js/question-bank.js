@@ -1,4 +1,6 @@
 /** Public, read-only research catalog. No participant or reviewer data is opened. */
+import {loadBank, asCatalog} from './truevalues.js';
+const legacy = new URLSearchParams(location.search).get('edition') === 'legacy';
 const controls = Object.fromEntries(['search', 'package', 'kind', 'topic', 'status', 'language'].map(name => [name, document.querySelector(`#catalog-${name}`)]));
 const results = document.querySelector('#catalog-results');
 const summary = document.querySelector('#catalog-summary');
@@ -16,7 +18,8 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&
 const inline = value => escape(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
 const plain = value => String(value ?? '').replace(/[*`#|]/g, '').replace(/\s+/g, ' ').trim();
 const textFor = (item, language) => item.texts?.[language]?.text || '';
-const lookupText = item => [item.id, item.title, item.cluster_id, item.category, item.role_id, textFor(item, 'en'), textFor(item, 'vi')].filter(Boolean).join(' ').toLocaleLowerCase();
+const normalize = text => text.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+const lookupText = item => normalize([item.id, item.code, item.alias, item.title, item.cluster_id, item.category, item.role_id, textFor(item, 'en'), textFor(item, 'vi')].filter(Boolean).join(' '));
 const statusText = status => ({implemented_unvalidated:'Current assessment · Unvalidated / Bài hiện tại · Chưa xác nhận', author_draft:'Research draft / Bản nháp nghiên cứu', probe_only:'Comprehension probe only / Chỉ kiểm tra cách hiểu'}[status] || status);
 const kindText = kind => ({value_statement:'Value statement / Nhận định giá trị', foundation_statement:'Underlying assumption / Tiền đề nền tảng', scenario:'Situation / Tình huống'}[kind] || kind);
 const roleText = role => ({constituent:'Ordinary constituent', civil_society:'Civil society group leader', public_servant:'Non-elected public servant', local_leader:'Local leader', national_leader:'National leader'}[role] || role);
@@ -69,8 +72,8 @@ function card(item) {
   const preview = plain(textFor(item, previewLanguage));
   const short = preview.length > 220 ? `${preview.slice(0, 217)}…` : preview;
   const cluster = catalog.clusters.find(entry => entry.id === item.cluster_id);
-  const meta = [kindText(item.kind), statusText(item.status), cluster?.title, item.role_id ? `${roleText(item.role_id)} · ${item.locality}` : ''].filter(Boolean);
-  return `<article class="catalog-card" data-item-id="${escape(item.id)}"><header class="catalog-card-header"><div class="catalog-card-meta"><strong>${escape(item.id)}</strong>${meta.map(value => `<span>${escape(value)}</span>`).join('')}</div><h2>${escape(item.title)}</h2><p class="catalog-card-preview" lang="${previewLanguage}">${escape(short)}</p></header><details class="catalog-detail"><summary>Read question and research notes / Đọc câu hỏi và ghi chú nghiên cứu</summary><div class="catalog-languages${langs.length === 1 ? ' single' : ''}">${langs.map(lang => languageColumn(item, lang)).join('')}</div><div class="catalog-research"><p><strong>Interpretation limits:</strong> ${escape(item.interpretation_limits)}</p>${outcomeSection(item)}${readingSection(item)}</div></details></article>`;
+  const meta = [item.code, item.alias, kindText(item.kind), statusText(item.status), cluster?.title !== item.title && cluster?.title, item.role_id ? `${roleText(item.role_id)} · ${item.locality}` : ''].filter(Boolean);
+  return `<article class="catalog-card" data-item-id="${escape(item.id)}"><header class="catalog-card-header"><div class="catalog-card-meta"><strong>${escape(item.id)}</strong>${meta.map(value => `<span>${escape(value)}</span>`).join('')}</div><h2>${escape(item.title)}</h2><p class="catalog-card-preview" lang="${previewLanguage}">${escape(short)}</p></header><details class="catalog-detail"><summary>Read question and research notes / Đọc câu hỏi và ghi chú nghiên cứu</summary><div class="catalog-languages${langs.length === 1 ? ' single' : ''}">${langs.map(lang => languageColumn(item, lang)).join('')}</div><div class="catalog-research"><p><strong>Purpose and limits / Mục đích và giới hạn</strong> ${escape(item.interpretation_limits)}</p>${outcomeSection(item)}${readingSection(item)}</div></details></article>`;
 }
 function renderPackageNote() {
   const selected = catalog.packages.find(item => item.id === controls.package.value);
@@ -91,13 +94,17 @@ function render() {
   renderPackageNote();
 }
 function applyFilters() {
-  const query = controls.search.value.trim().toLocaleLowerCase();
+  const query = normalize(controls.search.value.trim());
   const selectedPackage = catalog.packages.find(entry => entry.id === controls.package.value);
   const packageItems = selectedPackage ? new Set(selectedPackage.items) : null;
   filtered = catalog.items.filter(item => {
-    if (query && !lookupText(item).includes(query)) return false;
+    if (!legacy && query === 'cr-15') {
+      if (item.alias !== 'CR-15') return false;
+    } else if (query && !lookupText(item).includes(query)) return false;
     if (packageItems && !packageItems.has(item.id)) return false;
-    if (controls.kind.value !== 'all' && item.kind !== controls.kind.value) return false;
+    if (controls.kind.value === 'statements') {
+      if (item.kind === 'scenario') return false;
+    } else if (controls.kind.value !== 'all' && item.kind !== controls.kind.value) return false;
     if (controls.topic.value === 'current' && item.bank !== 'current') return false;
     if (controls.topic.value !== 'all' && controls.topic.value !== 'current' && item.cluster_id !== controls.topic.value) return false;
     if (controls.status.value === 'current' && item.status !== 'implemented_unvalidated') return false;
@@ -105,6 +112,10 @@ function applyFilters() {
     if (controls.status.value === 'probe' && item.status !== 'probe_only') return false;
     return true;
   });
+  if (!legacy && selectedPackage) {
+    const order = new Map(selectedPackage.items.map((id, index) => [id, index]));
+    filtered.sort((a, b) => order.get(a.id) - order.get(b.id));
+  }
   page = 0;
   render();
 }
@@ -114,9 +125,9 @@ function init(data) {
   for (const item of catalog.packages) {
     const option = document.createElement('option'); option.value = item.id; option.textContent = `${item.id} · ${item.title}`; controls.package.append(option);
   }
-  const current = document.createElement('option'); current.value = 'current'; current.textContent = 'Current instrument / Bài hiện tại'; controls.topic.append(current);
+  if (legacy) controls.topic.add(new Option('Current instrument / Bài hiện tại', 'current'));
   for (const item of catalog.clusters) {
-    const option = document.createElement('option'); option.value = item.id; option.textContent = `${item.id} · ${item.title}`; controls.topic.append(option);
+    const option = document.createElement('option'); option.value = item.id; option.textContent = legacy ? `${item.id} · ${item.title}` : item.title; controls.topic.append(option);
   }
   for (const control of Object.values(controls)) control.addEventListener(control === controls.search ? 'input' : 'change', applyFilters);
   previous.addEventListener('click', () => { if (page > 0) { page--; render(); results.scrollIntoView({block:'start'}); } });
@@ -126,9 +137,19 @@ function init(data) {
 }
 
 try {
-  const response = await fetch(new URL('../data/question-catalog.json', import.meta.url));
-  if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
-  init(await response.json());
+  document.querySelectorAll('.catalog-editions a')[legacy ? 1 : 0].setAttribute('aria-current', 'page');
+  if (legacy) {
+    document.querySelector('#catalog-title').textContent = 'Earlier catalog / Danh mục cũ';
+    document.querySelector('.catalog-intro-grid').hidden = true;
+    const response = await fetch(new URL('../data/question-catalog.json', import.meta.url));
+    if (!response.ok) throw new Error('Catalog request failed');
+    init(await response.json());
+  } else {
+    document.querySelector('#status-field').hidden = true;
+    controls.kind.add(new Option('All statements / Tất cả mệnh đề', 'statements'), 1);
+    controls.package.options[0].text = 'TrueValues v2 · 200 + 36';
+    init(asCatalog(await loadBank()));
+  }
 } catch {
   summary.textContent = 'The question bank could not be loaded. Please reload this page or check the site deployment. / Không thể tải ngân hàng câu hỏi. Hãy tải lại trang hoặc kiểm tra việc triển khai trang.';
   results.innerHTML = '<p class="catalog-empty">The catalog data is unavailable. / Dữ liệu ngân hàng câu hỏi không khả dụng.</p>';

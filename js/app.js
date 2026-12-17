@@ -198,7 +198,11 @@ function renderHome() {
         <p class="hero-copy">What matters to you—and what changes when you’re the one making the decision? Explore political values through the lives and responsibilities of others.</p>
         <div class="hero-actions"><button class="button" data-action="${session ? 'resume' : 'begin'}">${session ? (canReveal() ? 'Return to your debrief' : 'Continue assessment') : 'Begin assessment'} <span aria-hidden="true">→</span></button><span class="meta-note">109 questions · duration not yet measured</span></div>
         <p class="hero-note">No account. No answers submitted. A space to think.</p>
-        <p class="hero-note">The complete assessment includes the original questions and 60 additional experimental questions.</p>
+        <div class="core-invite">
+          <span class="eyebrow orange">TrueValues · EN / VI</span>
+          <a href="core.html">Try the short form / Làm phiếu 50 + 5 →</a>
+          <a href="question-bank.html">Browse 236 items / Xem ngân hàng câu hỏi</a>
+        </div>
         ${session ? '<button class="text-button" data-action="restart">Start a fresh assessment</button>' : ''}
       </div>${art()}
     </section>

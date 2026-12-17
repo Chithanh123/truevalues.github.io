@@ -421,7 +421,10 @@ function initializeNotebook() {
     confirmDialog.close();
     if (action) action();
   });
-  confirmDialog.addEventListener('close', () => { pendingConfirmation = null; });
+  // A queued close event can arrive after the next import has opened.
+  confirmDialog.addEventListener('close', () => {
+    if (!confirmDialog.open) pendingConfirmation = null;
+  });
 }
 
 if (viItems.version !== instrument.version || viWorlds.version !== instrument.version || viFoundations.version !== instrument.version
